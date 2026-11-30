@@ -42,7 +42,7 @@
                     <td>{{ $sale->moneda }} {{ number_format((float)$sale->precio_total,2) }}<small>Pagado: {{ $sale->moneda }} {{ number_format((float)$sale->total_pagado,2) }}</small></td>
                     <td><strong>{{ $sale->moneda }} {{ number_format((float)$sale->saldo,2) }}</strong><small><span class="catalog-badge {{ $sale->estado === 'PAGADA' ? 'catalog-good' : 'catalog-warning' }}">{{ $sale->estado === 'PAGADA' ? 'Cancelada' : 'Por pagar' }}</span></small></td>
                     <td><div class="collection-row-actions">
-                        @if($sale->estado === 'PENDIENTE' && auth()->user()->can('administrar-almacen'))
+                        @if($sale->estado === 'PENDIENTE' && auth()->user()->can('gestionar-comercial'))
                             <a class="catalog-button catalog-primary" href="{{ route('commercial.sales.show',$sale) }}#payment-section">Gestionar pago →</a>
                         @else
                             <a class="catalog-button" href="{{ route('commercial.sales.show',$sale) }}#payment-history">Ver pagos →</a>

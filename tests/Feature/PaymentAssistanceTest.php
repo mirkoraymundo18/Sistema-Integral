@@ -27,8 +27,9 @@ class PaymentAssistanceTest extends TestCase {
     private function payment(array $data=[]): array {
         return [...['token'=>(string)Str::uuid(),'monto'=>'1000.00','fecha_pago'=>'2027-01-10','metodo'=>'EFECTIVO'],...$data];
     }
-    public function test_suggests_initial_then_next_installment_and_advances_without_changing_due_dates(): void {
+    public function test_operator_can_pay_initial_and_advance_installments_without_changing_due_dates(): void {
         $sale=$this->sale();$other=$this->sale(2);
+        $this->actingAs(User::factory()->create(['role'=>'OPERADOR']));
         $dates=$sale->installments()->orderBy('numero')->get()->map(fn($row)=>$row->vence_el->toDateString())->all();
         $this->get(route('commercial.sales.show',$sale))->assertOk()->assertViewHas('suggestedAmount','1000.00')->assertSee('2027-01-10');
         $initial=$this->payment(['modo_pago'=>'SIGUIENTE','saldo_esperado'=>'10000.00']);

@@ -3,7 +3,7 @@
     @php
         $priceCents = \App\Support\Money::cents($sale->precio_total);
         $paidPercent = $priceCents > 0 ? min(100, round(\App\Support\Money::cents($sale->total_pagado) * 100 / $priceCents, 1)) : 0;
-        $canCollect = $sale->estado === 'PENDIENTE' && auth()->user()->can('administrar-almacen');
+        $canCollect = $sale->estado === 'PENDIENTE' && auth()->user()->can('gestionar-comercial');
     @endphp
     <header class="pay-page-heading">
         <div><p class="catalog-eyebrow">Cobros y deudas / {{ $sale->codigo }}</p><h1>Pagos de la compra</h1><p>{{ $sale->ficha_cliente['nombre'] }} <span>· DNI {{ $sale->ficha_cliente['dni'] }}</span></p></div>
@@ -48,9 +48,6 @@
     @include('commercial.sales.history')
 
     <details class="pay-record-details reservation-no-print"><summary>Información de la compra</summary><p>{{ $sale->observaciones ?: 'Sin observaciones adicionales.' }}</p><p>Registrada por {{ $sale->creator?->name }} el {{ $sale->created_at->copy()->timezone('America/Lima')->format('d/m/Y H:i') }} · Perú.</p></details>
-    @cannot('administrar-almacen')
-        <p class="pay-footnote reservation-no-print">Administración registra los pagos recibidos. Puedes consultar el cronograma y las constancias.</p>
-    @endcannot
     <p class="pay-footnote">Control interno de cobros. No sustituye un comprobante tributario ni acredita transferencia de propiedad.</p>
 </section>
 </x-app-layout>

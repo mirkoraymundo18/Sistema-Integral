@@ -81,6 +81,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/sales', [LotSaleController::class, 'index'])->name('sales.index');
             Route::get('/payments', [LotSaleController::class, 'payments'])->name('payments.index');
             Route::get('/sales/{sale}', [LotSaleController::class, 'show'])->name('sales.show');
+            Route::post('/sales/{sale}/payments', [LotSaleController::class, 'payment'])->name('sales.payment');
             Route::get('/sales/{sale}/payments/{payment}/receipt', [LotSaleController::class, 'receipt'])->name('sales.receipt');
             Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
             Route::get('/clients/create', [ClientController::class, 'create'])->name('clients.create');
@@ -101,7 +102,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/sales/{sale}/schedule', [LotSaleController::class, 'configure'])->name('sales.configure');
             Route::post('/sales/{sale}/schedule', [LotSaleController::class, 'schedule'])->name('sales.schedule');
             Route::post('/reservations/{reservation}/purchase', [LotSaleController::class, 'store'])->name('sales.store');
-            Route::post('/sales/{sale}/payments', [LotSaleController::class, 'payment'])->name('sales.payment');
             Route::get('/projects/create', [RealEstateProjectController::class, 'create'])->name('projects.create');
             Route::post('/projects', [RealEstateProjectController::class, 'store'])->name('projects.store');
             Route::get('/projects/{project}/edit', [RealEstateProjectController::class, 'edit'])->name('projects.edit');

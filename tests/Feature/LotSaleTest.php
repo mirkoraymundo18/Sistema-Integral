@@ -62,17 +62,27 @@ class LotSaleTest extends TestCase {
         $this->assertSame('44000.30', $sale->total_pagado);
         $this->assertDatabaseCount('lot_payments', 2);
     }
-    public function test_operator_can_consult_purchase_but_only_administrator_confirms_and_records_payments(): void {
+    public function test_operator_can_collect_and_print_receipts_but_cannot_confirm_sales_or_change_schedules(): void {
         [, , $reservation] = $this->reservation();
         $this->post(route('commercial.sales.store', $reservation), ['confirmacion' => 1]);
         $sale = LotSale::sole();
-        $this->actingAs(User::factory()->create(['role' => 'OPERADOR']));
-        $this->get(route('commercial.sales.index'))->assertOk();
-        $this->get(route('commercial.sales.show', $sale))->assertOk()->assertDontSee('data-sale-payment',false);
+        $operator = User::factory()->create(['role' => 'OPERADOR']);
+        $this->actingAs($operator);
+        $this->get(route('commercial.sales.index'))->assertOk()->assertSee('Gestionar pago');
+        $this->get(route('commercial.sales.show', $sale))->assertOk()->assertSee('data-sale-payment',false)->assertDontSee('Administración registra los pagos recibidos');
         $this->get(route('commercial.sales.create', $reservation))->assertRedirect(route('commercial.sales.show', $sale));
         $this->post(route('commercial.sales.store', $reservation), ['confirmacion' => 1])->assertForbidden();
-        $this->post(route('commercial.sales.payment', $sale), [])->assertForbidden();
-        $this->assertDatabaseCount('lot_payments', 0);
+        $this->post(route('commercial.sales.schedule', $sale), ['confirmacion' => 1])->assertForbidden();
+        $payment = ['token' => (string) Str::uuid(), 'monto' => '100.25', 'fecha_pago' => now('America/Lima')->toDateString(), 'metodo' => 'EFECTIVO'];
+        $this->post(route('commercial.sales.payment', $sale), $payment)->assertRedirect()->assertSessionHasNoErrors();
+        $this->post(route('commercial.sales.payment', $sale), $payment)->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('lot_payments', 1);
+        $record = LotPayment::sole();
+        $this->assertSame($operator->id, $record->created_by);
+        $this->assertSame('43900.05', $sale->refresh()->saldo);
+        $this->get(route('commercial.sales.receipt', [$sale, $record]))->assertOk()->assertSee($operator->name);
+        $this->post(route('commercial.sales.payment', $sale), [...$payment, 'token' => (string) Str::uuid(), 'monto' => '43900.06'])->assertSessionHasErrors('monto');
+        $this->assertDatabaseCount('lot_payments', 1);
     }
     public function test_expired_reservation_cannot_be_converted(): void {
         [, , $reservation] = $this->reservation();

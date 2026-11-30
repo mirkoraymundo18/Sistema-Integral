@@ -8,7 +8,7 @@ RUN npm run build
 FROM php:8.5-apache AS runtime
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates libpq-dev libicu-dev libzip-dev unzip \
-    && docker-php-ext-install -j2 pdo_pgsql intl zip bcmath opcache \
+    && docker-php-ext-install -j2 pdo_pgsql intl zip bcmath \
     && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /var/www/html

@@ -21,7 +21,7 @@
         </section>
         <section class="erp-auth-form">
             <div class="erp-auth-card">{{ $slot }}</div>
-            <p class="erp-auth-help">Almacén Central · Acceso del personal autorizado</p>
+            <p class="erp-auth-help">{{ config('hosted_demo.enabled') ? 'Demostración · Usa únicamente datos ficticios' : 'Almacén Central · Acceso del personal autorizado' }}</p>
         </section>
     </main>
 </body>

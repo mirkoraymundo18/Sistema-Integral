@@ -22,7 +22,7 @@ class CreateLotReservation
             $lot = LandLot::lockForUpdate()->findOrFail($lot->id);
             $previous = LotReservation::where('token', $data['token'])->first();
             if ($previous) {
-                if ($previous->land_lot_id !== $lot->id || $previous->client_id != $data['client_id']) {
+                if ((int) $previous->created_by !== $userId || $previous->land_lot_id !== $lot->id || $previous->client_id != $data['client_id']) {
                     throw ValidationException::withMessages(['reserva' => 'Vuelve a abrir el formulario para registrar otra reserva.']);
                 }
                 return $previous;

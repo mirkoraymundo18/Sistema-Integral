@@ -34,6 +34,13 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+/.tools/
+/.composer-cache/
+/database/mobile-demo.sqlite
+/database/mobile-demo.sqlite-*
+/php-write-check.tmp
+/bootstrap/cache/*.mobile*.php
+/bootstrap/cache/*.mobile-demo.php
 
 /storage/app/private/backups/*
 /storage/app/private/reports/*

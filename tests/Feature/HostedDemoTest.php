@@ -83,7 +83,8 @@ class HostedDemoTest extends TestCase
             ->assertHeader('X-Frame-Options', 'DENY')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('Strict-Transport-Security', 'max-age=31536000')
-            ->assertSee('Usa únicamente datos ficticios')
+            ->assertSee('Almacén Central · Acceso del personal autorizado')
+            ->assertDontSee('Usa únicamente datos ficticios')
             ->assertDontSee('Admin-test-password-only-2026')
             ->assertDontSee('Worker-test-password-only-2026');
     }

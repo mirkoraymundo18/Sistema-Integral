@@ -64,7 +64,7 @@ class CollectionsWorkspaceTest extends TestCase
             ->assertSee('45,000.00')->assertSee($admin->name)->assertSee('Pago único');
     }
 
-    public function test_receipts_must_belong_to_purchase_and_operator_can_only_consult(): void
+    public function test_receipts_must_belong_to_purchase_and_operator_can_access_collection_actions(): void
     {
         $admin = User::factory()->create(['role' => 'ADMINISTRADOR']);
         $client = $this->buyer($admin);
@@ -74,8 +74,8 @@ class CollectionsWorkspaceTest extends TestCase
         $operator = User::factory()->create(['role' => 'OPERADOR']);
         $this->withoutVite()->actingAs($operator)->get(route('commercial.sales.receipt', [$first, $payment]))->assertOk();
         $this->get(route('commercial.sales.receipt', [$other, $payment]))->assertNotFound();
-        $this->get(route('commercial.clients.show', $client))->assertOk()->assertDontSee('Cancelar toda la deuda')->assertSee('Ver / imprimir');
-        $this->post(route('commercial.sales.payment', $first), [])->assertForbidden();
+        $this->get(route('commercial.clients.show', $client))->assertOk()->assertSee('Cancelar toda la deuda')->assertSee('Ver / imprimir');
+        $this->post(route('commercial.sales.payment', $first), [])->assertSessionHasErrors('monto');
         $this->get(route('commercial.sales.index', ['search' => $first->codigo]))->assertOk()->assertSee($first->codigo)->assertDontSee($other->codigo);
         $this->get(route('commercial.sales.index', ['search' => 'Comprador']))->assertOk()->assertSee($first->codigo)->assertSee($other->codigo);
     }

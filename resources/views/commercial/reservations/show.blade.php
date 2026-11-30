@@ -35,7 +35,7 @@
             @if($reservation->sale)
                 <a class="catalog-button catalog-primary" href="{{ route('commercial.sales.show', $reservation->sale) }}">Ver venta y pagos →</a>
             @elseif($reservation->estado === 'ACTIVA')
-                <div class="catalog-panel catalog-form"><h2>Siguiente paso: la compra</h2><p class="catalog-help">Cuando el cliente decida comprar, confirma la venta y registra los pagos recibidos.</p>@can('administrar-almacen')<a class="catalog-button catalog-primary" href="{{ route('commercial.sales.create', $reservation) }}">Continuar con la venta →</a>@else<a class="catalog-button catalog-primary" href="{{ route('commercial.sales.create',$reservation) }}">Simular contado o cuotas →</a><p class="catalog-help">El administrador confirma la venta. Puedes simular las opciones para atender al cliente.</p>@endcan</div>
+                <div class="catalog-panel catalog-form"><h2>Siguiente paso: la compra</h2><p class="catalog-help">Cuando el cliente decida comprar, confirma la venta y registra los pagos recibidos.</p>@can('gestionar-comercial')<a class="catalog-button catalog-primary" href="{{ route('commercial.sales.create', $reservation) }}">Continuar con la venta →</a>@endcan</div>
             @endif
             @if($reservation->estado === 'ACTIVA')
                 @can('cancelar-reserva', $reservation)

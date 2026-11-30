@@ -77,6 +77,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::prefix('commercial')->name('commercial.')->group(function () {
         Route::middleware('can:gestionar-comercial')->group(function () {
             Route::get('/reservations/{reservation}/purchase', [LotSaleController::class, 'create'])->name('sales.create');
+            Route::get('/sales/{sale}/schedule', [LotSaleController::class, 'configure'])->name('sales.configure');
+            Route::post('/sales/{sale}/schedule', [LotSaleController::class, 'schedule'])->name('sales.schedule');
+            Route::post('/reservations/{reservation}/purchase', [LotSaleController::class, 'store'])->name('sales.store');
             Route::get('/plans', [FinancingPlanController::class, 'index'])->name('plans.index');
             Route::get('/sales', [LotSaleController::class, 'index'])->name('sales.index');
             Route::get('/payments', [LotSaleController::class, 'payments'])->name('payments.index');
@@ -99,9 +102,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::middleware('can:administrar-almacen')->group(function () {
             Route::post('/plans', [FinancingPlanController::class, 'store'])->name('plans.store');
             Route::patch('/plans/{plan}', [FinancingPlanController::class, 'update'])->name('plans.update');
-            Route::get('/sales/{sale}/schedule', [LotSaleController::class, 'configure'])->name('sales.configure');
-            Route::post('/sales/{sale}/schedule', [LotSaleController::class, 'schedule'])->name('sales.schedule');
-            Route::post('/reservations/{reservation}/purchase', [LotSaleController::class, 'store'])->name('sales.store');
             Route::get('/projects/create', [RealEstateProjectController::class, 'create'])->name('projects.create');
             Route::post('/projects', [RealEstateProjectController::class, 'store'])->name('projects.store');
             Route::get('/projects/{project}/edit', [RealEstateProjectController::class, 'edit'])->name('projects.edit');

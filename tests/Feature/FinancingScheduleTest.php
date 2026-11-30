@@ -70,6 +70,8 @@ class FinancingScheduleTest extends TestCase {
         [$admin,$reservation,,$terms]=$this->setupReservation();
         $sale=LotSale::create(['lot_reservation_id'=>$reservation->id,'land_lot_id'=>$reservation->land_lot_id,'client_id'=>$reservation->client_id,'precio_total'=>'100.01','total_pagado'=>'25.00','moneda'=>'PEN','estado'=>'PENDIENTE','ficha_cliente'=>$reservation->ficha_cliente,'ficha_lote'=>$reservation->ficha_lote,'created_by'=>$admin->id]);
         LotPayment::create(['lot_sale_id'=>$sale->id,'token'=>(string)Str::uuid(),'monto'=>'25.00','fecha_pago'=>'2027-01-01','metodo'=>'EFECTIVO','created_by'=>$admin->id]);
+        $this->actingAs(User::factory()->create(['role'=>'OPERADOR']));
+        $this->get(route('commercial.sales.configure',$sale))->assertOk();
         $this->post(route('commercial.sales.schedule',$sale),[...$terms,'confirmacion'=>1])->assertSessionHasNoErrors();
         $this->assertDatabaseCount('lot_payments',1);
         $this->assertSame('25.00',$sale->refresh()->total_pagado);
@@ -78,19 +80,21 @@ class FinancingScheduleTest extends TestCase {
         $this->assertDatabaseCount('sale_installments',8);
         $this->travelBack();
     }
-    public function test_operator_reads_plans_but_cannot_change_them_or_rewrite_a_schedule(): void {
+    public function test_operator_confirms_financed_sales_but_cannot_change_plans_or_rewrite_a_schedule(): void {
         [$admin,$reservation,$plan,$terms]=$this->setupReservation();
         $operator=User::factory()->create(['role'=>'OPERADOR']);
-        $this->actingAs($operator)->get(route('commercial.sales.create',$reservation))->assertOk()->assertSee('Esta es una simulación')->assertDontSee('Confirmar venta');
-        $this->post(route('commercial.sales.store',$reservation),[...$terms,'confirmacion'=>1])->assertForbidden();
-        $this->assertDatabaseCount('lot_sales',0);
-        $sale=app(ConfirmLotSale::class)->confirm($reservation,$admin->id,null,$terms);
+        $this->actingAs($operator)->get(route('commercial.sales.create',$reservation))->assertOk()->assertDontSee('Esta es una simulación')->assertSee('Confirmar venta');
+        $this->post(route('commercial.sales.store',$reservation),[...$terms,'confirmacion'=>1])->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('lot_sales',1);
+        $sale=LotSale::sole();
+        $this->assertSame($operator->id,$sale->created_by);
+        $this->assertDatabaseCount('sale_installments',$plan->meses+1);
         $this->actingAs($operator);
         $this->get(route('commercial.plans.index'))->assertOk();
         $this->get(route('commercial.sales.show',$sale))->assertOk();
         $this->patch(route('commercial.plans.update',$plan),[])->assertForbidden();
         $this->post(route('commercial.plans.store'),[])->assertForbidden();
-        $this->post(route('commercial.sales.schedule',$sale),[...$terms,'confirmacion'=>1])->assertForbidden();
+        $this->post(route('commercial.sales.schedule',$sale),[...$terms,'confirmacion'=>1])->assertSessionHasErrors('cronograma');
         $this->travelBack();
     }
 }

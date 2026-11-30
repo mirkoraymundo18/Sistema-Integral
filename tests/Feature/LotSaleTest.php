@@ -62,17 +62,23 @@ class LotSaleTest extends TestCase {
         $this->assertSame('44000.30', $sale->total_pagado);
         $this->assertDatabaseCount('lot_payments', 2);
     }
-    public function test_operator_can_collect_and_print_receipts_but_cannot_confirm_sales_or_change_schedules(): void {
+    public function test_operator_can_confirm_purchase_collect_and_print_receipts(): void {
         [, , $reservation] = $this->reservation();
-        $this->post(route('commercial.sales.store', $reservation), ['confirmacion' => 1]);
-        $sale = LotSale::sole();
         $operator = User::factory()->create(['role' => 'OPERADOR']);
         $this->actingAs($operator);
+        $this->get(route('commercial.reservations.show', $reservation))->assertOk()->assertSee('Continuar con la venta')->assertDontSee('Simular contado o cuotas');
+        $this->get(route('commercial.sales.create', $reservation))->assertOk()->assertSee('Confirmar venta');
+        $this->post(route('commercial.sales.store', $reservation), ['confirmacion' => 1])->assertRedirect()->assertSessionHasNoErrors();
+        $sale = LotSale::sole();
+        $this->assertSame($operator->id, $sale->created_by);
+        $this->assertSame('CONVERTIDA', $reservation->refresh()->estado);
+        $this->assertSame('VENDIDO', $reservation->lot->estado);
         $this->get(route('commercial.sales.index'))->assertOk()->assertSee('Gestionar pago');
         $this->get(route('commercial.sales.show', $sale))->assertOk()->assertSee('data-sale-payment',false)->assertDontSee('Administración registra los pagos recibidos');
         $this->get(route('commercial.sales.create', $reservation))->assertRedirect(route('commercial.sales.show', $sale));
-        $this->post(route('commercial.sales.store', $reservation), ['confirmacion' => 1])->assertForbidden();
-        $this->post(route('commercial.sales.schedule', $sale), ['confirmacion' => 1])->assertForbidden();
+        $this->post(route('commercial.sales.store', $reservation), ['confirmacion' => 1])->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('lot_sales', 1);
+        $this->post(route('commercial.sales.schedule', $sale), ['confirmacion' => 1])->assertSessionHasErrors('cronograma');
         $payment = ['token' => (string) Str::uuid(), 'monto' => '100.25', 'fecha_pago' => now('America/Lima')->toDateString(), 'metodo' => 'EFECTIVO'];
         $this->post(route('commercial.sales.payment', $sale), $payment)->assertRedirect()->assertSessionHasNoErrors();
         $this->post(route('commercial.sales.payment', $sale), $payment)->assertSessionHasNoErrors();

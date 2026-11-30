@@ -79,13 +79,12 @@ class PaymentVerificationTest extends TestCase
         $this->get(route('commercial.sales.receipt', [$sale, $payment]))->assertNotFound();
     }
 
-    public function test_digital_evidence_is_required_private_and_survives_without_local_disk(): void
+    public function test_digital_evidence_is_private_and_survives_without_local_disk(): void
     {
         $admin = User::factory()->create(['role' => 'ADMINISTRADOR']);
         $sale = $this->purchase($admin);
         $this->withoutVite()->actingAs($admin);
         $data = $this->data(['metodo' => 'YAPE', 'referencia' => 'YAPE-01', 'cuenta_destino' => '999888777']);
-        $this->post(route('commercial.sales.payment', $sale), $data)->assertSessionHasErrors('sustento');
         $content = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF";
         $data['sustento'] = UploadedFile::fake()->createWithContent('voucher.pdf', $content);
         $this->post(route('commercial.sales.payment', $sale), $data)->assertSessionHasNoErrors();
@@ -97,6 +96,24 @@ class PaymentVerificationTest extends TestCase
         $this->get(route('commercial.sales.payment.evidence', [$other, $payment]))->assertNotFound();
         $this->actingAs(User::factory()->create(['role' => 'OBRERO']))->get($url)->assertForbidden();
         $this->actingAs($admin)->get(route('commercial.payments.index', ['metodo' => 'YAPE', 'estado' => 'PENDIENTE']))->assertOk()->assertViewHas('payments', fn ($rows) => $rows->total() === 1);
+    }
+
+    public function test_every_payment_method_can_be_registered_and_confirmed_without_a_voucher(): void
+    {
+        $admin = User::factory()->create(['role' => 'ADMINISTRADOR']);
+        $sale = $this->purchase($admin);
+        $this->withoutVite()->actingAs($admin);
+        foreach (array_keys(LotPayment::METHODS) as $method) {
+            $data = $this->data(['metodo' => $method, 'banco' => 'BCP', 'cuenta_destino' => '987654321', 'referencia' => 'SIN-VOUCHER-'.$method]);
+            $this->post(route('commercial.sales.payment', $sale), $data)->assertSessionHasNoErrors();
+            $payment = $sale->payments()->latest('id')->firstOrFail();
+            $this->assertNull($payment->sustento_contenido);
+            $this->assertSame('PENDIENTE', $payment->estado);
+            $this->patch(route('commercial.sales.payment.review', [$sale, $payment]), ['decision' => 'CONFIRMADO', 'confirmacion' => 1])->assertSessionHasNoErrors();
+            $this->get(route('commercial.sales.receipt', [$sale, $payment]))->assertOk();
+        }
+        $this->assertSame('500.00', $sale->refresh()->total_pagado);
+        $this->assertDatabaseCount('lot_payments', 5);
     }
 
     public function test_duplicate_operation_across_sales_is_blocked_and_rejected_operation_can_be_corrected(): void

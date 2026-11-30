@@ -35,7 +35,7 @@
 
             <fieldset class="pay-fieldset pay-channel-section" data-payment-channel>
                 <legend><span>3</span> ¿Cómo se recibió el dinero?</legend>
-                <p class="pay-fieldset-help">Elige el medio y adjunta el comprobante del ingreso.</p>
+                <p class="pay-fieldset-help">Elige el medio y completa los datos del ingreso. El voucher es opcional.</p>
                 <div class="pay-method-grid" role="radiogroup" aria-label="Medio de pago">
                     @foreach(['EFECTIVO'=>['Efectivo','Ingreso a caja','cash'],'TRANSFERENCIA'=>['Transferencia','Entre cuentas','kardex'],'DEPOSITO'=>['Depósito','Banco o agente','building'],'YAPE'=>['Yape','Billetera digital','Y'],'PLIN'=>['Plin','Billetera digital','P']] as $key=>$option)
                         <label class="pay-method-option">
@@ -91,7 +91,7 @@
             <p class="catalog-eyebrow">Resumen del pago</p><h3>Importe a registrar</h3><strong class="pay-review-amount" data-payment-total>{{ $sale->moneda }} {{ number_format((float)$suggestedAmount,2) }}</strong>
             <p class="pay-review-description" role="status" data-payment-summary>Se cubren primero los pendientes más antiguos.</p>
             <div class="pay-review-balance" data-payment-balance></div>
-            <dl class="pay-registration-summary"><div><dt>Medio de pago</dt><dd data-payment-method-summary>Efectivo</dd></div><div><dt>Sustento</dt><dd data-payment-evidence-summary>Opcional para efectivo</dd></div></dl>
+            <dl class="pay-registration-summary"><div><dt>Medio de pago</dt><dd data-payment-method-summary>Efectivo</dd></div><div><dt>Sustento</dt><dd data-payment-evidence-summary>Sin archivo · puedes continuar</dd></div></dl>
             <details class="pay-allocation-details"><summary>Ver distribución por cuotas</summary><p class="catalog-help sm:hidden">Desliza para ver los importes.</p><div class="catalog-table-wrap payment-preview-table"><table class="catalog-table"><thead><tr><th>Concepto</th><th>Vence</th><th>Aplicar</th><th>Saldo</th></tr></thead><tbody data-payment-rows></tbody></table></div></details>
             <button class="catalog-button catalog-primary pay-submit" type="submit" data-payment-submit>Revisar y registrar pago</button>
             <p class="pay-review-note">El registro queda pendiente. Administración debe comprobar el ingreso antes de que cambie la deuda. La distribución mostrada es una proyección.</p>

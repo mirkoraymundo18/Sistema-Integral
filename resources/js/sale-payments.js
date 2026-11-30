@@ -46,8 +46,8 @@ document.querySelectorAll('[data-sale-payment]').forEach(form => {
         form.elements.cuenta_destino.disabled = !digital;
         form.elements.cuenta_destino.inputMode = bank ? 'numeric' : 'tel';
         form.elements.cuenta_destino.placeholder = bank ? 'Número de cuenta o CCI de la empresa' : 'Ej. 987 654 321';
-        form.elements.sustento.required = digital;
-        if (!digital && !form.elements.sustento.files.length) {
+        form.elements.sustento.required = false;
+        if (!form.elements.sustento.files.length) {
             form.elements.sustento.setCustomValidity('');
         }
         form.querySelector('[data-payment-digital-fields]').hidden = !digital;
@@ -56,11 +56,11 @@ document.querySelectorAll('[data-sale-payment]').forEach(form => {
         form.querySelector('[data-payment-account-help]').textContent = bank ? 'Cuenta receptora de la empresa, según el comprobante.' : 'Número de '+methodLabel()+' de la empresa que recibió el dinero.';
         form.querySelector('[data-payment-channel-note]').textContent = bank
             ? 'Registra el banco, la cuenta receptora y la operación que aparecen en el comprobante.'
-            : (digital ? 'Para '+methodLabel()+', necesitas el celular receptor, el número de operación y el voucher.' : 'Registra el ingreso recibido en caja. Puedes adjuntar una foto del recibo si la tienes.');
-        form.querySelector('[data-evidence-requirement]').textContent = digital ? 'Obligatorio' : 'Opcional para efectivo';
+            : (digital ? 'Para '+methodLabel()+', registra el celular receptor y el número de operación. El voucher es opcional.' : 'Registra el ingreso recibido en caja. Puedes adjuntar una foto del recibo si la tienes.');
+        form.querySelector('[data-evidence-requirement]').textContent = 'Opcional';
         form.querySelector('[data-payment-method-summary]').textContent = methodLabel();
         const attached = form.elements.sustento.files[0];
-        form.querySelector('[data-payment-evidence-summary]').textContent = attached ? attached.name : (digital ? 'Falta adjuntar el voucher' : 'Opcional para efectivo');
+        form.querySelector('[data-payment-evidence-summary]').textContent = attached ? attached.name : 'Sin archivo · puedes continuar';
         form.querySelector('[data-payment-evidence-summary]').dataset.attached = String(Boolean(attached));
         let value;
         if (mode.value === 'SIGUIENTE') value = schedule[0]?.saldo ?? 0n;
@@ -115,7 +115,7 @@ document.querySelectorAll('[data-sale-payment]').forEach(form => {
             review.querySelector('[data-payment-review-summary]').textContent=money(paymentAmount)+' · '+methodLabel();
             review.querySelector('[data-payment-review-date]').textContent='Fecha del pago: '+dateLabel(date.value)+(!reference.disabled && reference.value?' · Referencia: '+reference.value:'');
             review.querySelector('[data-payment-review-destination]').textContent = method.value === 'EFECTIVO' ? 'Destino: caja de la empresa' : 'Destino: '+(form.elements.banco.disabled ? '' : form.elements.banco.value+' · ')+form.elements.cuenta_destino.value;
-            review.querySelector('[data-payment-review-evidence]').textContent = form.elements.sustento.files[0] ? 'Sustento: '+form.elements.sustento.files[0].name : 'Sin sustento adjunto · pago en efectivo';
+            review.querySelector('[data-payment-review-evidence]').textContent = form.elements.sustento.files[0] ? 'Sustento: '+form.elements.sustento.files[0].name : 'Sin voucher adjunto · es opcional';
             const list=review.querySelector('[data-payment-review-rows]');list.replaceChildren();
             for (const row of application) {const li=document.createElement('li');li.textContent=row.concepto+': '+money(row.part)+' · saldo '+money(row.after);list.append(li);}
             review.querySelector('[data-payment-review-balance]').textContent='Saldo proyectado si Administración confirma: '+money(balance-paymentAmount)+'. El saldo actual se conserva hasta la verificación.';

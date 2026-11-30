@@ -94,7 +94,7 @@ class LotSaleController extends Controller {
             'referencia' => ['nullable', Rule::requiredIf($request->input('metodo') !== 'EFECTIVO'), 'string', 'max:100'],
             'banco' => 'nullable|required_if:metodo,TRANSFERENCIA,DEPOSITO|string|max:100',
             'cuenta_destino' => ['nullable', Rule::requiredIf($request->input('metodo') !== 'EFECTIVO'), 'string', 'max:100'],
-            'sustento' => ['nullable', Rule::requiredIf($request->input('metodo') !== 'EFECTIVO'), 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
+            'sustento' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
             'observaciones' => 'nullable|string|max:500',
         ]);
         if ($request->hasFile('sustento')) {

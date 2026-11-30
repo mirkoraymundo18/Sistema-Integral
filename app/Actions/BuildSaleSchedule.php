@@ -47,7 +47,7 @@ class BuildSaleSchedule {
             }
             $current->modalidad = $mode;
             $current->condiciones_financiamiento = $snapshot; $current->save();
-            $historical = $current->payments()->orderBy('fecha_pago')->orderBy('id')->get();
+            $historical = $current->payments()->where('estado', 'CONFIRMADO')->orderBy('fecha_pago')->orderBy('id')->get();
             if ($historical->sum(fn ($payment) => Money::cents($payment->monto)) !== Money::cents($current->total_pagado)) {
                 throw ValidationException::withMessages(['cronograma' => 'Los pagos anteriores no coinciden con el total pagado de la venta.']);
             }

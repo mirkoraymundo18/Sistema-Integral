@@ -39,8 +39,10 @@ class CollectionsWorkspaceTest extends TestCase
         $client = $this->buyer($admin);
         $pen = $this->purchase($admin, $client);
         $usd = $this->purchase($admin, $client, 'USD', '1000.00');
-        app(RecordLotPayment::class)->record($pen, ['token' => (string) Str::uuid(), 'monto' => '45000.00', 'fecha_pago' => now('America/Lima')->toDateString(), 'metodo' => 'EFECTIVO'], $admin->id);
-        app(RecordLotPayment::class)->record($usd, ['token' => (string) Str::uuid(), 'monto' => '100.10', 'fecha_pago' => now('America/Lima')->toDateString(), 'metodo' => 'DEPOSITO', 'referencia' => 'BANCO-USD-1'], $admin->id);
+        $registered = app(RecordLotPayment::class)->record($pen, ['token' => (string) Str::uuid(), 'monto' => '45000.00', 'fecha_pago' => now('America/Lima')->toDateString(), 'metodo' => 'EFECTIVO'], $admin->id);
+        app(\App\Actions\ReviewLotPayment::class)->review($registered, 'CONFIRMADO', $admin->id);
+        $registered = app(RecordLotPayment::class)->record($usd, ['token' => (string) Str::uuid(), 'monto' => '100.10', 'fecha_pago' => now('America/Lima')->toDateString(), 'metodo' => 'DEPOSITO', 'referencia' => 'BANCO-USD-1'], $admin->id);
+        app(\App\Actions\ReviewLotPayment::class)->review($registered, 'CONFIRMADO', $admin->id);
         $this->withoutVite()->actingAs($admin)->get(route('commercial.clients.show', $client))
             ->assertOk()->assertSee('Deuda cancelada')->assertSee($pen->codigo)->assertSee($usd->codigo)
             ->assertSee('BANCO-USD-1')->assertSee('Cancelar toda la deuda')
@@ -52,11 +54,13 @@ class CollectionsWorkspaceTest extends TestCase
     {
         $admin = User::factory()->create(['role' => 'ADMINISTRADOR']);
         $sale = $this->purchase($admin, $this->buyer($admin));
-        $data = ['token' => (string) Str::uuid(), 'modo_pago' => 'SALDO', 'saldo_esperado' => '45000.00', 'monto' => '45000.00', 'fecha_pago' => now('America/Lima')->toDateString(), 'metodo' => 'TRANSFERENCIA', 'referencia' => 'OP-COBRO-1'];
+        $data = ['token' => (string) Str::uuid(), 'modo_pago' => 'SALDO', 'saldo_esperado' => '45000.00', 'monto' => '45000.00', 'fecha_pago' => now('America/Lima')->toDateString(), 'metodo' => 'TRANSFERENCIA', 'referencia' => 'OP-COBRO-1', 'banco' => 'BCP', 'cuenta_destino' => '123456789', 'sustento' => \Illuminate\Http\UploadedFile::fake()->createWithContent('voucher.pdf', "%PDF-1.4\n%%EOF")];
         $this->withoutVite()->actingAs($admin)->get(route('commercial.sales.show', [$sale, 'pago' => 'SALDO']))->assertOk()->assertViewHas('defaultPaymentMode', 'SALDO');
-        $this->post(route('commercial.sales.payment', $sale), $data)->assertSessionHasNoErrors()->assertRedirect(route('commercial.sales.show', $sale).'#payment-history')->assertSessionHas('payment_receipt_id');
+        $this->post(route('commercial.sales.payment', $sale), $data)->assertSessionHasNoErrors()->assertRedirect(route('commercial.sales.show', $sale).'#payment-history')->assertSessionMissing('payment_receipt_id');
+        app(\App\Actions\ReviewLotPayment::class)->review(\App\Models\LotPayment::latest('id')->firstOrFail(), 'CONFIRMADO', User::where('role', 'ADMINISTRADOR')->firstOrFail()->id);
         $payment = $sale->payments()->sole();
         $this->post(route('commercial.sales.payment', $sale), $data)->assertSessionHasNoErrors();
+        app(\App\Actions\ReviewLotPayment::class)->review(\App\Models\LotPayment::latest('id')->firstOrFail(), 'CONFIRMADO', User::where('role', 'ADMINISTRADOR')->firstOrFail()->id);
         $this->assertDatabaseCount('lot_payments', 1);
         $this->assertSame('0.00', $sale->refresh()->saldo);
         $this->get(route('commercial.sales.receipt', [$sale, $payment]))->assertOk()
@@ -71,6 +75,7 @@ class CollectionsWorkspaceTest extends TestCase
         $first = $this->purchase($admin, $client);
         $other = $this->purchase($admin, $client);
         $payment = app(RecordLotPayment::class)->record($first, ['token' => (string) Str::uuid(), 'monto' => '100.00', 'fecha_pago' => now('America/Lima')->toDateString(), 'metodo' => 'EFECTIVO'], $admin->id);
+        app(\App\Actions\ReviewLotPayment::class)->review($payment, 'CONFIRMADO', $admin->id);
         $operator = User::factory()->create(['role' => 'OPERADOR']);
         $this->withoutVite()->actingAs($operator)->get(route('commercial.sales.receipt', [$first, $payment]))->assertOk();
         $this->get(route('commercial.sales.receipt', [$other, $payment]))->assertNotFound();

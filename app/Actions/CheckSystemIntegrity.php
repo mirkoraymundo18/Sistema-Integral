@@ -47,7 +47,7 @@ class CheckSystemIntegrity {
                     if($reservation->estado==='CONVERTIDA' && !$reservation->sale) $issue('error','reserva.venta',$reservation->codigo.': está convertida, pero no tiene venta.');
                 }
             });
-            LotSale::with(['lot','reservation'])->withCount('installments')->withSum('payments','monto')
+            LotSale::with(['lot','reservation'])->withCount('installments')->withSum(['payments' => fn ($q) => $q->where('estado', 'CONFIRMADO')],'monto')
                 ->withSum('installments','monto')->withSum('installments','pagado')->chunkById(100,function($sales) use (&$report,$issue) {
                     foreach($sales as $sale) {
                         $report['counts']['ventas']++;
@@ -70,7 +70,8 @@ class CheckSystemIntegrity {
                             $applied+=Money::cents($part->monto);
                             if((int)$part->installment?->lot_sale_id!==(int)$payment->lot_sale_id) $issue('error','pago.venta',$payment->codigo.': una aplicación pertenece a otra compra.');
                         }
-                        if($payment->sale?->installments_count && $applied!==Money::cents($payment->monto)) $issue('error','pago.aplicacion',$payment->codigo.': el importe no coincide con lo aplicado al cronograma.');
+                        if($payment->estado === 'CONFIRMADO' && $payment->sale?->installments_count && $applied!==Money::cents($payment->monto)) $issue('error','pago.aplicacion',$payment->codigo.': el importe no coincide con lo aplicado al cronograma.');
+                        if($payment->estado !== 'CONFIRMADO' && $applied !== 0) $issue('error','pago.sin_confirmar',$payment->codigo.': un pago sin confirmar tiene aplicaciones.');
                     } catch(\Throwable) {$issue('error','pago.importe',$payment->codigo.': importe inválido.');}
                 }
             });

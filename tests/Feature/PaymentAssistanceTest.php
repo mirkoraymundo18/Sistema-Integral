@@ -34,10 +34,13 @@ class PaymentAssistanceTest extends TestCase {
         $this->get(route('commercial.sales.show',$sale))->assertOk()->assertViewHas('suggestedAmount','1000.00')->assertSee('2027-01-10');
         $initial=$this->payment(['modo_pago'=>'SIGUIENTE','saldo_esperado'=>'10000.00']);
         $this->post(route('commercial.sales.payment',$sale),$initial)->assertSessionHasNoErrors();
+        app(\App\Actions\ReviewLotPayment::class)->review(\App\Models\LotPayment::latest('id')->firstOrFail(), 'CONFIRMADO', User::where('role', 'ADMINISTRADOR')->firstOrFail()->id);
         $this->post(route('commercial.sales.payment',$sale),$initial)->assertSessionHasNoErrors();
+        app(\App\Actions\ReviewLotPayment::class)->review(\App\Models\LotPayment::latest('id')->firstOrFail(), 'CONFIRMADO', User::where('role', 'ADMINISTRADOR')->firstOrFail()->id);
         $this->assertSame(1,$sale->payments()->count());
         $this->get(route('commercial.sales.show',$sale))->assertOk()->assertViewHas('suggestedAmount','3000.00');
         $this->post(route('commercial.sales.payment',$sale),$this->payment(['modo_pago'=>'ADELANTO','cantidad_cuotas'=>2,'saldo_esperado'=>'9000.00','monto'=>'6000.00']))->assertSessionHasNoErrors();
+        app(\App\Actions\ReviewLotPayment::class)->review(\App\Models\LotPayment::latest('id')->firstOrFail(), 'CONFIRMADO', User::where('role', 'ADMINISTRADOR')->firstOrFail()->id);
         $this->assertSame('3000.00',$sale->refresh()->saldo);
         $rows=$sale->installments()->orderBy('numero')->get();
         $this->assertSame('Pagada',$rows[1]->estado);$this->assertSame('Pagada',$rows[2]->estado);
@@ -53,13 +56,16 @@ class PaymentAssistanceTest extends TestCase {
         $this->post(route('commercial.sales.payment',$sale),$this->payment(['modo_pago'=>'ADELANTO','cantidad_cuotas'=>4,'saldo_esperado'=>'10000.00','monto'=>'10000.00']))->assertSessionHasErrors('cantidad_cuotas');
         $this->assertSame(0,$sale->payments()->count());
         $this->post(route('commercial.sales.payment',$sale),$this->payment(['modo_pago'=>'LIBRE','monto'=>'100.00','saldo_esperado'=>'10000.00']))->assertSessionHasNoErrors();
+        app(\App\Actions\ReviewLotPayment::class)->review(\App\Models\LotPayment::latest('id')->firstOrFail(), 'CONFIRMADO', User::where('role', 'ADMINISTRADOR')->firstOrFail()->id);
         $this->post(route('commercial.sales.payment',$sale),$this->payment(['modo_pago'=>'SIGUIENTE','saldo_esperado'=>'10000.00']))->assertSessionHasErrors('pago');
         $this->post(route('commercial.sales.payment',$sale),$this->payment(['modo_pago'=>'LIBRE','monto'=>'50.00','saldo_esperado'=>'10000.00']))->assertSessionHasErrors('pago');
         $this->assertSame(1,$sale->payments()->count());
         $this->post(route('commercial.sales.payment',$sale),$this->payment(['modo_pago'=>'ADELANTO','cantidad_cuotas'=>2,'saldo_esperado'=>'9900.00','monto'=>'6900.00']))->assertSessionHasNoErrors();
+        app(\App\Actions\ReviewLotPayment::class)->review(\App\Models\LotPayment::latest('id')->firstOrFail(), 'CONFIRMADO', User::where('role', 'ADMINISTRADOR')->firstOrFail()->id);
         $this->assertSame('3000.00',$sale->refresh()->saldo);
         $this->assertSame('ADELANTO',$sale->payments()->latest('id')->first()->modo_pago);
         $this->post(route('commercial.sales.payment',$sale),$this->payment(['modo_pago'=>'SALDO','monto'=>'3000.00','saldo_esperado'=>'3000.00']))->assertSessionHasNoErrors();
+        app(\App\Actions\ReviewLotPayment::class)->review(\App\Models\LotPayment::latest('id')->firstOrFail(), 'CONFIRMADO', User::where('role', 'ADMINISTRADOR')->firstOrFail()->id);
         $this->assertSame('PAGADA',$sale->refresh()->estado);$this->assertSame('0.00',$sale->saldo);$this->travelBack();
     }
 }

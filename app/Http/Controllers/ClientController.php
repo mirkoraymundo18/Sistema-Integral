@@ -55,7 +55,7 @@ class ClientController extends Controller
         $clientSales = $salesQuery->with(['installments' => fn ($query) => $query->whereColumn('pagado', '<', 'monto')->orderBy('numero')])
             ->orderByDesc('estado')->latest('id')->paginate(8, ['*'], 'compras_pagina')->withQueryString();
         $clientPayments = LotPayment::whereHas('sale', fn ($query) => $query->where('client_id', $client->id))
-            ->with(['sale', 'creator'])->latest('id')->paginate(10, ['*'], 'pagos_pagina')->withQueryString();
+            ->select(LotPayment::HISTORY_COLUMNS)->with(['sale', 'creator', 'reviewer'])->latest('id')->paginate(10, ['*'], 'pagos_pagina')->withQueryString();
         return response()->view('commercial.clients.show', compact('client', 'reservations', 'clientSales', 'clientPayments', 'accountSummary'))
             ->header('Cache-Control', 'private, no-store');
     }

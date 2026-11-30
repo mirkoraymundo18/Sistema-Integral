@@ -83,7 +83,7 @@ class DashboardController extends Controller
             'clients' => Client::count(),
             'reservations' => LotReservation::where('estado', 'ACTIVA')->count(),
             'sales' => LotSale::where('created_at', '>=', $utcFrom)->where('created_at', '<', $utcEnd)->count(),
-            'payments' => LotPayment::whereBetween('fecha_pago', [$from->toDateString(), $until->toDateString()])
+            'payments' => LotPayment::where('lot_payments.estado', 'CONFIRMADO')->whereBetween('fecha_pago', [$from->toDateString(), $until->toDateString()])
                 ->join('lot_sales', 'lot_sales.id', '=', 'lot_payments.lot_sale_id')
                 ->selectRaw('lot_sales.moneda, SUM(lot_payments.monto) AS total')->groupBy('lot_sales.moneda')->get(),
             'balances' => LotSale::where('estado', 'PENDIENTE')->selectRaw('moneda, SUM(precio_total - total_pagado) AS total')->groupBy('moneda')->get(),

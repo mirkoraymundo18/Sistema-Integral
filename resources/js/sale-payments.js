@@ -34,6 +34,9 @@ document.querySelectorAll('[data-sale-payment]').forEach(form => {
         amount.readOnly = mode.value !== 'LIBRE';
         amount.setCustomValidity('');
         reference.required = method.value !== 'EFECTIVO';
+        form.elements.banco.required = ['TRANSFERENCIA', 'DEPOSITO'].includes(method.value);
+        form.elements.cuenta_destino.required = method.value !== 'EFECTIVO';
+        form.elements.sustento.required = method.value !== 'EFECTIVO';
         reference.placeholder = reference.required ? 'Ingresa el número de operación' : 'Opcional para efectivo';
         let value;
         if (mode.value === 'SIGUIENTE') value = schedule[0]?.saldo ?? 0n;
@@ -76,7 +79,7 @@ document.querySelectorAll('[data-sale-payment]').forEach(form => {
         const initial = application.find(row=>row.numero===0);
         const concepts = application.length > 3 ? application.length+' conceptos pendientes' : (application.length ? application.map(row=>row.concepto).join(', ') : 'esta venta');
         summary.textContent=money(value)+' se aplicarán a '+concepts+'.'+(advance&&initial?' Incluye la inicial pendiente.':'');
-        balanceText.textContent='Saldo total después del pago: '+money(balance-value)+'.';
+        balanceText.textContent='Saldo proyectado al confirmar: '+money(balance-value)+'. El registro pendiente no reduce la deuda.';
         return true;
     }
     form.addEventListener('input',()=>{approved=false;update();});
@@ -89,7 +92,7 @@ document.querySelectorAll('[data-sale-payment]').forEach(form => {
             review.querySelector('[data-payment-review-date]').textContent='Fecha del pago: '+dateLabel(date.value)+(reference.value?' · Referencia: '+reference.value:'');
             const list=review.querySelector('[data-payment-review-rows]');list.replaceChildren();
             for (const row of application) {const li=document.createElement('li');li.textContent=row.concepto+': '+money(row.part)+' · saldo '+money(row.after);list.append(li);}
-            review.querySelector('[data-payment-review-balance]').textContent='Saldo general después del pago: '+money(balance-paymentAmount);
+            review.querySelector('[data-payment-review-balance]').textContent='Saldo proyectado si Administración confirma: '+money(balance-paymentAmount)+'. El saldo actual se conserva hasta la verificación.';
             review.showModal();review.querySelector('#payment-review-title').focus();return;
         }
         submit.disabled=true;submit.textContent='Registrando pago…';submit.setAttribute('aria-busy','true');

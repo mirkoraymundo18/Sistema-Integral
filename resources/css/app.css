@@ -823,7 +823,7 @@
     .biz-cash-totals > div { @apply min-w-0 rounded-xl border border-slate-200 bg-white p-5; }
     .biz-cash-totals span { @apply block text-xs text-slate-500; }
     .biz-cash-totals strong { @apply mt-2 block text-xl font-semibold text-slate-900; }
-    .biz-report-filter { @apply grid items-end gap-4 border-b border-slate-100 p-5 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_8rem_1.5fr_auto]; }
+    .biz-report-filter { @apply grid items-end gap-4 border-b border-slate-100 p-5 sm:grid-cols-2 xl:grid-cols-3; }
 
     .req-workspace { @apply gap-5; }
     .req-status-strip { @apply grid grid-cols-2 overflow-hidden rounded-2xl border border-slate-200 bg-white lg:grid-cols-4; }

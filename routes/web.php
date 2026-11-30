@@ -85,6 +85,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/payments', [LotSaleController::class, 'payments'])->name('payments.index');
             Route::get('/sales/{sale}', [LotSaleController::class, 'show'])->name('sales.show');
             Route::post('/sales/{sale}/payments', [LotSaleController::class, 'payment'])->name('sales.payment');
+            Route::patch('/sales/{sale}/payments/{payment}/review', [LotSaleController::class, 'reviewPayment'])->middleware('can:administrar-almacen')->name('sales.payment.review');
+            Route::get('/sales/{sale}/payments/{payment}/evidence', [LotSaleController::class, 'paymentEvidence'])->name('sales.payment.evidence');
             Route::get('/sales/{sale}/payments/{payment}/receipt', [LotSaleController::class, 'receipt'])->name('sales.receipt');
             Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
             Route::get('/clients/create', [ClientController::class, 'create'])->name('clients.create');

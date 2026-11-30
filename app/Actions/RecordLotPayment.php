@@ -45,18 +45,28 @@ class RecordLotPayment {
             if ($amount <= 0 || $amount > $total - $paid) {
                 throw ValidationException::withMessages(['monto' => 'El pago debe ser positivo y no superar el saldo pendiente.']);
             }
-            if (!empty($data['referencia']) && $current->payments()->where('metodo', $data['metodo'])->where('referencia', $data['referencia'])->exists()) {
+            $data['referencia'] = isset($data['referencia']) ? mb_strtoupper(trim($data['referencia'])) : null;
+            $data['banco'] = isset($data['banco']) ? mb_strtoupper(trim($data['banco'])) : null;
+            $data['cuenta_destino'] = isset($data['cuenta_destino']) ? preg_replace('/\s+/u', '', mb_strtoupper($data['cuenta_destino'])) : null;
+            if (!empty($data['referencia']) && $current->payments()->where('estado', '!=', 'RECHAZADO')->where('metodo', $data['metodo'])->where('referencia', $data['referencia'])->exists()) {
                 throw ValidationException::withMessages(['referencia' => 'Esta referencia ya está registrada para la venta y el método elegidos.']);
             }
             unset($data['saldo_esperado']);
             $data['modo_pago'] = $mode;
             $data['cantidad_cuotas'] = $mode === 'ADELANTO' ? (int) ($data['cantidad_cuotas'] ?? 1) : null;
-            $payment = $current->payments()->create([...$data, 'created_by' => $userId]);
-            app(AllocateLotPayment::class)->allocate($current, $payment);
-            $current->total_pagado = Money::format($paid + $amount);
-            $current->estado = $paid + $amount === $total ? 'PAGADA' : 'PENDIENTE';
-            $current->save();
-            return $payment;
+            $data['estado'] = 'PENDIENTE';
+            $data['clave_operacion'] = $data['metodo'] === 'EFECTIVO' ? null : hash('sha256', implode('|', [
+                in_array($data['metodo'], ['TRANSFERENCIA', 'DEPOSITO'], true) ? 'BANCO' : $data['metodo'],
+                $data['banco'] ?? '', $data['cuenta_destino'] ?? '', $data['fecha_pago'], $data['referencia'] ?? '',
+            ]));
+            if ($data['clave_operacion'] && LotPayment::where('clave_operacion', $data['clave_operacion'])->exists()) {
+                throw ValidationException::withMessages(['referencia' => 'Esta operación ya está registrada, incluso si corresponde a otra compra.']);
+            }
+            try {
+                return $current->payments()->create([...$data, 'created_by' => $userId]);
+            } catch (\Illuminate\Database\UniqueConstraintViolationException $exception) {
+                throw ValidationException::withMessages(['referencia' => 'El pago o la operación ya fue registrado. Recarga el historial.']);
+            }
         }, 3);
     }
 }

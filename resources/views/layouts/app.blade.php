@@ -20,7 +20,8 @@
         $navigation = array_merge($navigation, [
             ['route' => 'commercial.clients.index', 'label' => 'Clientes', 'icon' => 'users', 'group' => 'Comercial', 'active' => request()->routeIs('commercial.clients.*')],
             ['route' => 'commercial.plans.index', 'label' => 'Planes de pago', 'icon' => 'settings', 'group' => 'Comercial', 'active' => request()->routeIs('commercial.plans.*')],
-            ['route' => 'commercial.sales.index', 'label' => 'Cobros y deudas', 'icon' => 'requests', 'group' => 'Comercial', 'active' => request()->routeIs('commercial.sales.*','commercial.payments.*')],
+            ['route' => 'commercial.sales.index', 'label' => 'Cobros y deudas', 'icon' => 'requests', 'group' => 'Comercial', 'active' => request()->routeIs('commercial.sales.*')],
+            ['route' => 'commercial.payments.index', 'label' => 'Historial de pagos', 'icon' => 'kardex', 'group' => 'Comercial', 'active' => request()->routeIs('commercial.payments.*')],
             ['route' => 'commercial.reservations.index', 'label' => 'Reservas', 'icon' => 'requests', 'group' => 'Comercial', 'active' => request()->routeIs('commercial.reservations.*')],
         ]);
     }

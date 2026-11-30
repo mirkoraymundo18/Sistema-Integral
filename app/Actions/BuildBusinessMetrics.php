@@ -49,7 +49,7 @@ class BuildBusinessMetrics
             if (isset($rows[$key])) $rows[$key]['deliveries'] += (int)$item->total;
         }
 
-        $dailyPayments = LotPayment::join('lot_sales', 'lot_sales.id', '=', 'lot_payments.lot_sale_id')
+        $dailyPayments = LotPayment::where('lot_payments.estado', 'CONFIRMADO')->join('lot_sales', 'lot_sales.id', '=', 'lot_payments.lot_sale_id')
             ->whereDate('lot_payments.fecha_pago', '>=', $from->toDateString())->whereDate('lot_payments.fecha_pago', '<=', $until->toDateString())
             ->selectRaw('DATE(lot_payments.fecha_pago) AS dia, lot_sales.moneda, SUM(lot_payments.monto) AS total')
             ->groupByRaw('DATE(lot_payments.fecha_pago), lot_sales.moneda')->get();
@@ -81,7 +81,7 @@ class BuildBusinessMetrics
             'lots as reserved_count' => fn ($q) => $q->where('estado', 'RESERVADO'),
             'lots as sold_count' => fn ($q) => $q->where('estado', 'VENDIDO'),
         ])->orderByDesc('sold_count')->orderBy('nombre')->limit(6)->get();
-        $latestPayments = LotPayment::with(['sale', 'creator'])
+        $latestPayments = LotPayment::select(LotPayment::HISTORY_COLUMNS)->where('estado', 'CONFIRMADO')->with(['sale', 'creator'])
             ->whereDate('fecha_pago', '>=', $from->toDateString())->whereDate('fecha_pago', '<=', $until->toDateString())
             ->orderByDesc('fecha_pago')->orderByDesc('id')->limit(5)->get();
 

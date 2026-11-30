@@ -46,23 +46,26 @@ class LotSaleTest extends TestCase {
         [, , $reservation] = $this->reservation();
         $this->post(route('commercial.sales.store', $reservation), ['confirmacion' => 1]);
         $sale = LotSale::sole();
-        $payment = ['token' => (string) Str::uuid(), 'monto' => '10000.10', 'fecha_pago' => now('America/Lima')->toDateString(), 'metodo' => 'TRANSFERENCIA', 'referencia' => 'OP-001'];
+        $payment = ['token' => (string) Str::uuid(), 'monto' => '10000.10', 'fecha_pago' => now('America/Lima')->toDateString(), 'metodo' => 'TRANSFERENCIA', 'referencia' => 'OP-001', 'banco' => 'BCP', 'cuenta_destino' => '123456789', 'sustento' => \Illuminate\Http\UploadedFile::fake()->createWithContent('voucher.pdf', "%PDF-1.4\n%%EOF")];
         $this->post(route('commercial.sales.payment', $sale), [...$payment, 'referencia' => null])->assertSessionHasErrors('referencia');
         $this->post(route('commercial.sales.payment', $sale), [...$payment, 'monto' => '+10.00'])->assertSessionHasErrors('monto');
         $this->post(route('commercial.sales.payment', $sale), [...$payment, 'fecha_pago' => now('America/Lima')->addDay()->toDateString()])->assertSessionHasErrors('fecha_pago');
         $this->post(route('commercial.sales.payment', $sale), $payment)->assertSessionHasNoErrors();
+        app(\App\Actions\ReviewLotPayment::class)->review(\App\Models\LotPayment::latest('id')->firstOrFail(), 'CONFIRMADO', User::where('role', 'ADMINISTRADOR')->firstOrFail()->id);
         $this->post(route('commercial.sales.payment', $sale), $payment)->assertSessionHasNoErrors();
+        app(\App\Actions\ReviewLotPayment::class)->review(\App\Models\LotPayment::latest('id')->firstOrFail(), 'CONFIRMADO', User::where('role', 'ADMINISTRADOR')->firstOrFail()->id);
         $this->assertDatabaseCount('lot_payments', 1);
         $this->assertSame('34000.20', $sale->refresh()->saldo);
         $this->post(route('commercial.sales.payment', $sale), [...$payment, 'token' => (string) Str::uuid()])->assertSessionHasErrors('referencia');
         $this->post(route('commercial.sales.payment', $sale), [...$payment, 'token' => (string) Str::uuid(), 'referencia' => 'OP-002', 'monto' => '34000.21'])->assertSessionHasErrors('monto');
         $this->post(route('commercial.sales.payment', $sale), [...$payment, 'token' => (string) Str::uuid(), 'referencia' => 'OP-002', 'monto' => '34000.20'])->assertSessionHasNoErrors();
+        app(\App\Actions\ReviewLotPayment::class)->review(\App\Models\LotPayment::latest('id')->firstOrFail(), 'CONFIRMADO', User::where('role', 'ADMINISTRADOR')->firstOrFail()->id);
         $this->assertSame('PAGADA', $sale->refresh()->estado);
         $this->assertSame('0.00', $sale->saldo);
         $this->assertSame('44000.30', $sale->total_pagado);
         $this->assertDatabaseCount('lot_payments', 2);
     }
-    public function test_operator_can_confirm_purchase_collect_and_print_receipts(): void {
+    public function test_operator_can_confirm_purchase_register_payments_and_print_verified_receipts(): void {
         [, , $reservation] = $this->reservation();
         $operator = User::factory()->create(['role' => 'OPERADOR']);
         $this->actingAs($operator);
@@ -81,7 +84,9 @@ class LotSaleTest extends TestCase {
         $this->post(route('commercial.sales.schedule', $sale), ['confirmacion' => 1])->assertSessionHasErrors('cronograma');
         $payment = ['token' => (string) Str::uuid(), 'monto' => '100.25', 'fecha_pago' => now('America/Lima')->toDateString(), 'metodo' => 'EFECTIVO'];
         $this->post(route('commercial.sales.payment', $sale), $payment)->assertRedirect()->assertSessionHasNoErrors();
+        app(\App\Actions\ReviewLotPayment::class)->review(\App\Models\LotPayment::latest('id')->firstOrFail(), 'CONFIRMADO', User::where('role', 'ADMINISTRADOR')->firstOrFail()->id);
         $this->post(route('commercial.sales.payment', $sale), $payment)->assertSessionHasNoErrors();
+        app(\App\Actions\ReviewLotPayment::class)->review(\App\Models\LotPayment::latest('id')->firstOrFail(), 'CONFIRMADO', User::where('role', 'ADMINISTRADOR')->firstOrFail()->id);
         $this->assertDatabaseCount('lot_payments', 1);
         $record = LotPayment::sole();
         $this->assertSame($operator->id, $record->created_by);

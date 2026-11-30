@@ -40,7 +40,8 @@ class BusinessDashboardTest extends TestCase
         $usd=$this->purchase($admin,'72648391','USD');
         $this->travelTo(Carbon::parse('2026-11-25 12:00:00','America/Lima'));
         foreach([[$pen,'100.00','2026-11-12'],[$pen,'250.00','2026-11-23'],[$usd,'50.00','2026-11-16']] as [$sale,$amount,$date]) {
-            app(RecordLotPayment::class)->record($sale,['token'=>(string)Str::uuid(),'monto'=>$amount,'fecha_pago'=>$date,'metodo'=>'EFECTIVO'],$admin->id);
+            $registered = app(RecordLotPayment::class)->record($sale,['token'=>(string)Str::uuid(),'monto'=>$amount,'fecha_pago'=>$date,'metodo'=>'EFECTIVO'],$admin->id);
+        app(\App\Actions\ReviewLotPayment::class)->review($registered, 'CONFIRMADO', $admin->id);
         }
         $unit=MeasurementUnit::create(['nombre'=>'Unidad','simbolo'=>'und.','permite_decimales'=>false]);
         $product=Product::create(['codigo_sku'=>'MAT-001','nombre'=>'Material','measurement_unit_id'=>$unit->id,'stock_actual'=>0,'precio_unitario'=>10]);

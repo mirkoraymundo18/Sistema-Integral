@@ -41,6 +41,7 @@ class FinancingScheduleTest extends TestCase {
         $this->assertSame('12.90',$rows->last()->monto);
         $data=['token'=>(string)Str::uuid(),'monto'=>'10.02','fecha_pago'=>'2027-01-01','metodo'=>'EFECTIVO'];
         $payment=app(RecordLotPayment::class)->record($sale,$data,$admin->id);
+        app(\App\Actions\ReviewLotPayment::class)->review($payment, 'CONFIRMADO', $admin->id);
         app(RecordLotPayment::class)->record($sale,$data,$admin->id);
         $this->assertDatabaseCount('lot_payments',1);
         $this->assertSame(2,PaymentAllocation::where('lot_payment_id',$payment->id)->count());

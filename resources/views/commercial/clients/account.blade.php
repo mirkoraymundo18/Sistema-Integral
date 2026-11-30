@@ -15,12 +15,11 @@
             <td>{{ $purchase->moneda }} {{ number_format((float)$purchase->total_pagado,2) }}</td>
             <td><strong>{{ $purchase->moneda }} {{ number_format((float)$purchase->saldo,2) }}</strong><small>{{ $purchase->estado === 'PAGADA' ? 'Deuda cancelada' : 'Saldo por pagar' }}</small></td>
             <td>@if($next){{ $next->numero === 0 ? 'Inicial' : ($purchase->modalidad === 'CONTADO' ? 'Pago único' : 'Cuota '.$next->numero) }}<small>{{ $next->vence_el->format('d/m/Y') }} · {{ $purchase->moneda }} {{ number_format((float)$next->saldo,2) }}</small><span class="catalog-badge {{ $next->estado === 'Vencida' ? 'catalog-danger':'catalog-warning' }}">{{ $next->estado }}</span>@else<span class="catalog-help">{{ $purchase->estado === 'PAGADA' ? 'Todo pagado' : 'Sin cronograma' }}</span>@endif</td>
-            <td><div class="collection-row-actions">@can('administrar-almacen')@if($purchase->estado === 'PENDIENTE')<a class="catalog-button catalog-primary" href="{{ route('commercial.sales.show',$purchase) }}#payment-section">Pagar o adelantar</a><a class="catalog-link" href="{{ route('commercial.sales.show',[$purchase,'pago'=>'SALDO']) }}#payment-section">Cancelar toda la deuda</a>@endif
+            <td><div class="collection-row-actions">@can('gestionar-comercial')@if($purchase->estado === 'PENDIENTE')<a class="catalog-button catalog-primary" href="{{ route('commercial.sales.show',$purchase) }}#payment-section">Pagar o adelantar</a><a class="catalog-link" href="{{ route('commercial.sales.show',[$purchase,'pago'=>'SALDO']) }}#payment-section">Cancelar toda la deuda</a>@endif
 @endcan<a class="catalog-link" href="{{ route('commercial.sales.show',$purchase) }}#payment-history">Ver detalle e historial</a></div></td>
         </tr>
     @endforeach</tbody></table></div><div class="catalog-pagination">{{ $clientSales->fragment('client-account')->links() }}</div>
     @endif
-    @cannot('administrar-almacen')<p class="catalog-body catalog-help">Puedes consultar deudas y constancias. Administración registra los pagos recibidos.</p>@endcannot
 </section>
 
 <section id="client-payments" class="catalog-panel collection-section">

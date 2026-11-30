@@ -7,6 +7,8 @@ document.querySelectorAll('[data-sale-payment]').forEach(form => {
     const amount = form.elements.monto;
     const date = form.elements.fecha_pago;
     const method = form.elements.metodo;
+    const methods = [...form.querySelectorAll('input[name="metodo"]')];
+    const methodLabel = () => methods.find(input => input.checked)?.dataset.methodLabel ?? method.value;
     const reference = form.elements.referencia;
     const countLabel = form.querySelector('[data-payment-count]');
     const summary = form.querySelector('[data-payment-summary]');
@@ -33,11 +35,33 @@ document.querySelectorAll('[data-sale-payment]').forEach(form => {
         if (count) { count.disabled = !advance; count.required = advance; }
         amount.readOnly = mode.value !== 'LIBRE';
         amount.setCustomValidity('');
-        reference.required = method.value !== 'EFECTIVO';
-        form.elements.banco.required = ['TRANSFERENCIA', 'DEPOSITO'].includes(method.value);
-        form.elements.cuenta_destino.required = method.value !== 'EFECTIVO';
-        form.elements.sustento.required = method.value !== 'EFECTIVO';
-        reference.placeholder = reference.required ? 'Ingresa el número de operación' : 'Opcional para efectivo';
+        const digital = method.value !== 'EFECTIVO';
+        const bank = ['TRANSFERENCIA', 'DEPOSITO'].includes(method.value);
+        form.dataset.paymentKind = bank ? 'bank' : (digital ? 'wallet' : 'cash');
+        reference.required = digital;
+        reference.disabled = !digital;
+        form.elements.banco.required = bank;
+        form.elements.banco.disabled = !bank;
+        form.elements.cuenta_destino.required = digital;
+        form.elements.cuenta_destino.disabled = !digital;
+        form.elements.cuenta_destino.inputMode = bank ? 'numeric' : 'tel';
+        form.elements.cuenta_destino.placeholder = bank ? 'Número de cuenta o CCI de la empresa' : 'Ej. 987 654 321';
+        form.elements.sustento.required = digital;
+        if (!digital && !form.elements.sustento.files.length) {
+            form.elements.sustento.setCustomValidity('');
+        }
+        form.querySelector('[data-payment-digital-fields]').hidden = !digital;
+        form.querySelector('[data-payment-bank-field]').hidden = !bank;
+        form.querySelector('[data-payment-account-label]').textContent = bank ? 'Cuenta que recibió el pago' : 'Celular que recibió el pago';
+        form.querySelector('[data-payment-account-help]').textContent = bank ? 'Cuenta receptora de la empresa, según el comprobante.' : 'Número de '+methodLabel()+' de la empresa que recibió el dinero.';
+        form.querySelector('[data-payment-channel-note]').textContent = bank
+            ? 'Registra el banco, la cuenta receptora y la operación que aparecen en el comprobante.'
+            : (digital ? 'Para '+methodLabel()+', necesitas el celular receptor, el número de operación y el voucher.' : 'Registra el ingreso recibido en caja. Puedes adjuntar una foto del recibo si la tienes.');
+        form.querySelector('[data-evidence-requirement]').textContent = digital ? 'Obligatorio' : 'Opcional para efectivo';
+        form.querySelector('[data-payment-method-summary]').textContent = methodLabel();
+        const attached = form.elements.sustento.files[0];
+        form.querySelector('[data-payment-evidence-summary]').textContent = attached ? attached.name : (digital ? 'Falta adjuntar el voucher' : 'Opcional para efectivo');
+        form.querySelector('[data-payment-evidence-summary]').dataset.attached = String(Boolean(attached));
         let value;
         if (mode.value === 'SIGUIENTE') value = schedule[0]?.saldo ?? 0n;
         else if (mode.value === 'SALDO') value = balance;
@@ -88,8 +112,10 @@ document.querySelectorAll('[data-sale-payment]').forEach(form => {
         if (!update()) {event.preventDefault();amount.focus();return;}
         if (!approved && typeof review?.showModal==='function') {
             event.preventDefault();
-            review.querySelector('[data-payment-review-summary]').textContent=money(paymentAmount)+' · '+method.selectedOptions[0].textContent;
-            review.querySelector('[data-payment-review-date]').textContent='Fecha del pago: '+dateLabel(date.value)+(reference.value?' · Referencia: '+reference.value:'');
+            review.querySelector('[data-payment-review-summary]').textContent=money(paymentAmount)+' · '+methodLabel();
+            review.querySelector('[data-payment-review-date]').textContent='Fecha del pago: '+dateLabel(date.value)+(!reference.disabled && reference.value?' · Referencia: '+reference.value:'');
+            review.querySelector('[data-payment-review-destination]').textContent = method.value === 'EFECTIVO' ? 'Destino: caja de la empresa' : 'Destino: '+(form.elements.banco.disabled ? '' : form.elements.banco.value+' · ')+form.elements.cuenta_destino.value;
+            review.querySelector('[data-payment-review-evidence]').textContent = form.elements.sustento.files[0] ? 'Sustento: '+form.elements.sustento.files[0].name : 'Sin sustento adjunto · pago en efectivo';
             const list=review.querySelector('[data-payment-review-rows]');list.replaceChildren();
             for (const row of application) {const li=document.createElement('li');li.textContent=row.concepto+': '+money(row.part)+' · saldo '+money(row.after);list.append(li);}
             review.querySelector('[data-payment-review-balance]').textContent='Saldo proyectado si Administración confirma: '+money(balance-paymentAmount)+'. El saldo actual se conserva hasta la verificación.';

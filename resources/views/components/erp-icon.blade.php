@@ -13,5 +13,9 @@
         @case('logout')<path d="M9 4H4v16h5m5-12 4 4-4 4m-5-4h13"/>@break
         @case('menu')<path d="M4 6h16M4 12h16M4 18h16"/>@break
         @case('close')<path d="m6 6 12 12M18 6 6 18"/>@break
+        @case('upload')<path d="M12 16V3m-5 5 5-5 5 5M4 15v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/>@break
+        @case('file')<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8l-5-5Zm0 0v5h5M9 13h6m-6 4h4"/>@break
+        @case('check')<path d="m5 12 4 4L19 6"/>@break
+        @case('cash')<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3"/><path d="M6 9h.01M18 15h.01"/>@break
     @endswitch
 </svg>

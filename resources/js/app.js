@@ -1,3 +1,4 @@
+import './payment-evidence';
 import './sale-payments';
 import './payment-workspace';
 import './requests';

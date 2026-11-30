@@ -94,12 +94,24 @@
         @apply block text-sm font-medium text-slate-700;
     }
 
-    .catalog input:not([type=hidden]):not([type=radio]), .catalog select, .catalog textarea {
+    .catalog input:not([type=hidden]):not([type=radio]):not([type=checkbox]), .catalog select, .catalog textarea {
         @apply mt-1 block w-full min-h-11 rounded-xl border-slate-200 bg-slate-50 text-base text-slate-900 focus:border-blue-600 focus:bg-white focus:ring-blue-600 sm:text-sm;
     }
 
     .catalog input[readonly] {
         @apply bg-slate-100 text-slate-600;
+    }
+
+    .catalog label.catalog-confirmation {
+        @apply flex min-h-14 cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 leading-6 transition-colors hover:border-blue-300 focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-100;
+    }
+
+    .catalog .catalog-confirmation input[type=checkbox] {
+        @apply mt-0.5 h-5 min-h-0 w-5 shrink-0 cursor-pointer rounded border-slate-300 p-0 text-blue-600 focus:ring-blue-600;
+    }
+
+    .catalog .catalog-confirmation:has(input:checked) {
+        @apply border-blue-300 bg-blue-50;
     }
 
     .catalog-table-wrap {

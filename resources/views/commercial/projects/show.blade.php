@@ -22,12 +22,6 @@
                 </a>
             @endforeach
         </nav>
-        @if($project->descripcion)
-            <details class="catalog-panel">
-                <summary class="cursor-pointer px-5 py-4 font-semibold text-slate-800">Acerca del proyecto</summary>
-                <p class="whitespace-pre-wrap px-5 pb-5 text-sm text-slate-600">{{ $project->descripcion }}</p>
-            </details>
-        @endif
         <section class="catalog-panel">
             <div class="catalog-body"><h2>Lotes del proyecto</h2><p class="catalog-help">{{ $lots->total() }} en la consulta</p></div>
             <form class="catalog-filters" method="GET" action="{{ route('commercial.projects.show', $project) }}">

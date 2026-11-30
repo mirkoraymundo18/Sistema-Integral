@@ -85,9 +85,6 @@
         </header>
 
         <main id="contenido-principal" class="erp-content">
-            @if (config('hosted_demo.enabled'))
-                <p role="note" class="erp-form-alert">Demostración del proyecto · Usa únicamente datos ficticios.</p>
-            @endif
             <x-back-navigation />
             @if (isset($header))
                 <header class="erp-legacy-header">{{ $header }}</header>
